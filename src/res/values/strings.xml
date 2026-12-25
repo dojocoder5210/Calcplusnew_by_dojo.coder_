@@ -1,0 +1,3 @@
+<resources>
+    <string name="recovery_failed">Could not restore the calculator. Please reopen Calc+.</string>
+</resources>
