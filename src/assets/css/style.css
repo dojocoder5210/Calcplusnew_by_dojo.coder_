@@ -1,0 +1,900 @@
+/* Палитра и размеры. Имена active-ink и normal-ink также используются в main.js. */
+:root {
+  --ease: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --active-ink: #1bbc9b;
+  --normal-ink: #fafafa;
+  --science-ink: var(--normal-ink);
+  --surface: #18191d;
+  --secondary-ink: #c0c6d0;
+  --display: #0f1012;
+  --operators: #26292e;
+  --operator-ink: var(--active-ink);
+  --operator-pressed: var(--normal-ink);
+  --menu-overlay: rgba(15, 16, 18, 0.76);
+  --menu-ink: var(--active-ink);
+  --header-ink: var(--menu-ink);
+  --theme-option: var(--operators);
+  --theme-checked: #000;
+  --placeholder: var(--normal-ink);
+  --percent-result: var(--normal-ink);
+  --font: 'Roboto Condensed', sans-serif;
+  --key-size: 3.5vh;
+  --side: 4vw;
+  --result-gap: calc(var(--side) + 36px);
+  --screen-shadow: inset 0 -2px 2px rgba(0, 0, 0, 0.5), inset 0 2px 2px rgba(0, 0, 0, 0.5);
+}
+:root[data-theme='light'] {
+  --active-ink: #2563eb;
+  --normal-ink: #30343b;
+  --science-ink: var(--surface);
+  --secondary-ink: #6b7280;
+  --display: #e5e7eb;
+  --surface: #fff;
+  --operators: var(--active-ink);
+  --operator-ink: var(--surface);
+  --operator-pressed: var(--display);
+  --menu-overlay: rgba(229, 231, 235, 0.93);
+  --menu-ink: var(--active-ink);
+  --header-ink: var(--surface);
+  --theme-option: var(--surface);
+  --theme-checked: var(--surface);
+  --placeholder: var(--secondary-ink);
+  --percent-result: var(--active-ink);
+}
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  user-select: none;
+}
+html {
+  width: 100vw;
+  height: 100vh;
+  min-width: 100vw;
+  min-height: 100vh;
+  overflow: hidden;
+}
+body {
+  font-family: var(--font);
+  background: var(--surface);
+  font-weight: 300;
+}
+[data-theme='light'] body,
+[data-theme='light'] #percentCalc {
+  background: var(--surface);
+  color: var(--normal-ink);
+}
+[data-theme='light'] .appHeader,
+[data-theme='light'] #ioBoard,
+[data-theme='light'] .percentBoard {
+  color: var(--normal-ink);
+}
+[data-theme='light'] .app,
+[data-theme='light'] .app button,
+[data-theme='light'] .app input {
+  text-shadow: 0 1px 2px rgba(30, 41, 59, 0.18);
+}
+[data-theme='light'] #panel button {
+  text-shadow: 0 1px 2px rgba(30, 41, 59, 0.28);
+}
+
+/* Четыре столбца связывают шапку, панель и клавиатуру. */
+.app,
+.appHeader,
+#appMenu,
+#percentCalc,
+#numBlock,
+.inpBoard,
+#panel,
+.journalBoard,
+.outBoard {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.app,
+#appMenu,
+#percentCalc {
+  width: 100vw;
+  height: 100dvh;
+}
+.app {
+  grid-template-rows: 10% 30% 0% 60%;
+}
+.app:has(#additionalOper.adActive) {
+  grid-template-rows: 10% 23% 14% 53%;
+}
+#appMenu,
+#percentCalc {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  visibility: hidden;
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+}
+#ioBoard,
+#numBlock,
+.journalBoard,
+.outBoard,
+.hysBoard,
+#n1,
+.menuPage {
+  min-height: 0;
+  min-width: 0;
+}
+.appHeader {
+  grid-column: 1/5;
+  grid-row: 1/2;
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.5);
+  background: var(--surface);
+}
+.appHeader h1 {
+  grid-column: 1/4;
+  display: flex;
+  align-items: center;
+  font-size: var(--key-size);
+  font-weight: 300;
+  margin-left: 8vw;
+  color: var(--active-ink);
+  letter-spacing: 2px;
+}
+#appMenu > .appHeader,
+#percentCalc > .appHeader {
+  z-index: 1;
+}
+.appHeader button {
+  grid-column: 4/5;
+  font-size: 3vh;
+  font-weight: 300;
+  border: none;
+  outline: none;
+  background: var(--operators);
+  color: var(--header-ink);
+}
+
+.app button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Главное меню и переходы между его страницами */
+#appMenu {
+  opacity: 0;
+  backdrop-filter: blur(5px);
+  background: var(--menu-overlay);
+}
+#appMenu.menuActive {
+  visibility: visible;
+  opacity: 1;
+}
+#appMenu:not(.menuActive) {
+  pointer-events: none;
+}
+#appMenu h1 {
+  font-size: clamp(18px, 3.5vh, 32px);
+}
+#appMenu .menuClose {
+  font-size: clamp(18px, 3vh, 28px);
+}
+.menuPage[hidden] {
+  display: none;
+}
+.menuPage {
+  grid-column: 1/-1;
+  grid-row: 2/-1;
+}
+@keyframes enterPage {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.menuCont {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: clamp(16px, 4vh, 36px);
+  padding: 16px 3vw;
+  color: var(--normal-ink);
+}
+.menuCont > * {
+  flex: none;
+}
+.menuCont > :first-child {
+  margin-top: auto;
+}
+.menuCont > :last-child {
+  margin-bottom: auto;
+}
+.menuGrid {
+  display: grid;
+  width: min(100%, 560px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(94px, 30%)), 1fr));
+  row-gap: clamp(12px, 4vh, 48px);
+}
+@media (min-width: 700px) and (orientation: landscape) {
+  .menuGrid {
+    width: min(100%, 936px);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(104px, 16%)), 1fr));
+  }
+}
+.menuGrid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(9px, 1.8vh, 16px);
+  min-height: clamp(88px, 15vh, 135px);
+  padding: 8px 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font: 300 clamp(16px, 4.7vw, 21px) var(--font);
+  letter-spacing: 0.4px;
+  color: var(--normal-ink);
+}
+.menuGrid i {
+  font-size: clamp(32px, 10vw, 46px);
+  line-height: 1.1;
+  color: var(--active-ink);
+}
+.menuGrid button:active {
+  color: var(--active-ink);
+}
+#about h2 {
+  font-size: clamp(16px, 2.7vh, 24px);
+  color: var(--active-ink);
+  font-weight: 400;
+  margin-bottom: -10px;
+}
+#about p {
+  font-size: clamp(18px, 3vh, 28px);
+  letter-spacing: 1px;
+}
+
+/* Выбор темы и настройки */
+.form_radio_btn {
+  display: inline-block;
+}
+/* Сохраняем радиокнопки в порядке фокуса и в дереве доступности. */
+.form_radio_btn input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+.form_radio_btn input:focus-visible + label {
+  outline: 2px solid var(--normal-ink);
+  outline-offset: 3px;
+}
+.form_radio_btn,
+.form_radio_btn label {
+  -webkit-tap-highlight-color: transparent;
+}
+.form_radio_btn label {
+  display: inline-block;
+  cursor: pointer;
+  padding: 0 30px;
+  line-height: 48px;
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.5);
+  letter-spacing: 1px;
+  font-size: clamp(16px, 2.5vh, 24px);
+  font-weight: 300;
+  width: calc(60px + 4em);
+  text-align: center;
+  color: var(--normal-ink);
+  background: var(--theme-option);
+}
+.form_radio_btn input:checked + label {
+  background: var(--menu-ink);
+  color: var(--theme-checked);
+}
+.settings,
+.percentModes button {
+  color: var(--normal-ink);
+  font: 300 clamp(15px, 2.5vh, 4.6vw) var(--font);
+  letter-spacing: 1px;
+}
+.settings {
+  gap: 12px;
+}
+.hapticOption {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  min-height: 44px;
+  cursor: pointer;
+}
+#haptic {
+  appearance: none;
+  width: 2.45em;
+  height: 1.25em;
+  background: var(--surface);
+  color: var(--normal-ink);
+  cursor: pointer;
+}
+#haptic::before {
+  content: '';
+  display: block;
+  background: currentColor;
+  margin: 0.15em;
+  width: 0.95em;
+  height: 0.95em;
+}
+#haptic:checked {
+  background: var(--active-ink);
+  color: var(--surface);
+}
+#haptic:checked::before {
+  transform: translateX(1.2em);
+}
+.settings select {
+  border: none;
+  border-radius: 0;
+  font: inherit;
+  color: var(--normal-ink);
+  background: var(--surface);
+  width: 7em;
+  padding: 10px;
+}
+
+/* Выражение, предварительный и окончательный результаты */
+#ioBoard,
+.percentBoard {
+  grid-column: 1/-1;
+  position: relative;
+  display: grid;
+  background: var(--display);
+  box-shadow: var(--screen-shadow);
+}
+#ioBoard {
+  grid-row: 2;
+  grid-template-rows: repeat(3, minmax(0, 1fr)) 7.5vh;
+  grid-template-columns: minmax(0, 1fr);
+}
+#n1 {
+  grid-row: 1/4;
+  overflow: hidden;
+  padding: 0 5vw;
+  text-align: right;
+  font: 400 4vh var(--font);
+  letter-spacing: 2px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: var(--normal-ink);
+}
+#displayFormula,
+#displayResult {
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: none;
+}
+[data-theme='dark'] #n1:not(.error) #displayFormula {
+  color: var(--active-ink);
+}
+#displayFormula {
+  outline: none;
+  user-select: text;
+  caret-color: transparent;
+}
+#displayResult {
+  color: var(--active-ink);
+  font-size: 4.5vh;
+  margin-top: 0.6vh;
+}
+#displayResult:empty {
+  display: none;
+}
+#n1.preview #displayResult {
+  opacity: 0.76;
+  font-size: 3.6vh;
+}
+#n1.error #displayFormula {
+  font-size: 2.5vh;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 100%;
+  overflow-y: auto;
+  line-height: 1.12;
+}
+#displayFormula sup,
+.historyRow sup {
+  font-size: 0.73em;
+  line-height: 1.15;
+  vertical-align: 0.4em;
+}
+#displayFormula sup {
+  user-select: text;
+}
+/* Отступ сохраняет верх индекса в прокручиваемом поле WebView. */
+#displayFormula:has(sup) {
+  padding-top: 0.4em;
+  margin-top: -0.4em;
+}
+
+/* Область касания и уведомление о копировании */
+#displayResult[role='button'] {
+  --hit: clamp(0px, 44px - 5.6vh, 2dvh);
+  padding-block: 0.6vh var(--hit);
+  margin-block: 0 calc(-1 * var(--hit));
+  cursor: pointer;
+}
+#result[role='button'] {
+  cursor: pointer;
+}
+.resultSlot {
+  position: relative;
+  flex: none;
+  display: flow-root;
+}
+#displayResult,
+#result {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  caret-color: transparent;
+}
+.copyNotice {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  color: var(--secondary-ink);
+  font: 300 clamp(10px, 1.85dvh, 15px) / 1.1 var(--font);
+  letter-spacing: 0.4px;
+  pointer-events: none;
+  opacity: 0;
+}
+.copyNotice.visible {
+  opacity: 1;
+}
+
+/* Панель и клавиши. При нажатии меняется только цвет символа. */
+#panel {
+  grid-row: 4/5;
+  background: none;
+}
+#panel button {
+  background: none;
+  border: none;
+  font-size: 2.2vh;
+  outline: none;
+  color: var(--normal-ink);
+}
+/* При нажатии меняем переменную, которую main.js использует в style.color. */
+[data-theme='light'] #panel button:active {
+  --normal-ink: var(--active-ink);
+}
+.fa-plus-circle {
+  font-size: 2.5vh;
+}
+#panel .adBtn i {
+  display: inline-block;
+}
+.app:has(#additionalOper.adActive) #panel .adBtn i {
+  transform: rotate(45deg);
+}
+#numBlock {
+  grid-column: 1/5;
+  grid-row: 4;
+  position: relative;
+}
+#numBlock button,
+.inpBoard button {
+  border: none;
+  outline: none;
+  background: var(--surface);
+  font-size: var(--key-size);
+  font-weight: 200;
+  color: var(--normal-ink);
+}
+#numBlock button:active,
+.inpBoard button:active {
+  color: var(--active-ink);
+}
+#numBlock .vt,
+#numBlock .equal,
+.inpBoard .vt {
+  background: var(--operators);
+  color: var(--operator-ink);
+}
+#numBlock .vt,
+.inpBoard .vt {
+  font-size: 3vh;
+}
+#numBlock .vt:active,
+#numBlock .equal:active,
+.inpBoard .vt:active,
+.app .appHeader button:active {
+  color: var(--operator-pressed);
+}
+.equal:disabled i {
+  opacity: 0.36;
+}
+#additionalOper {
+  grid-column: 1/-1;
+  grid-row: 3;
+  display: grid;
+  min-height: 0;
+  overflow: hidden;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  z-index: 1;
+  opacity: 0;
+}
+#additionalOper.adActive {
+  opacity: 1;
+  box-shadow:
+    0 2px 2px rgba(0, 0, 0, 0.27),
+    0 -2px 2px rgba(0, 0, 0, 0.19);
+}
+#additionalOper button {
+  border: none;
+  outline: none;
+  font-weight: 300;
+  letter-spacing: 1px;
+  min-height: 0;
+  padding: 0;
+  font-size: min(3.5vh, 5.2vw);
+  background: var(--operators);
+  color: var(--science-ink);
+}
+#additionalOper button:is(:hover, :active) {
+  color: var(--active-ink);
+}
+[data-theme='light'] #additionalOper button:is(:hover, :active) {
+  color: var(--display);
+}
+
+/* Проценты. Отступ результата оставляет место для кнопки копирования. */
+#percentCalc {
+  background: var(--surface);
+}
+#percentCalc.percAct {
+  visibility: visible;
+}
+.percentModes {
+  display: grid;
+  grid-column: 1/-1;
+  grid-row: 2;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.percentModes button {
+  border: none;
+  letter-spacing: normal;
+  background: var(--surface);
+  font-size: min(2.6vh, 4.2vw);
+}
+.percentModes button[aria-pressed='true'],
+#percentCalc .selected {
+  color: var(--active-ink);
+}
+.percentModes button[aria-pressed='true'] {
+  box-shadow: inset 0 -2px currentColor;
+}
+.percentBoard {
+  grid-row: 3/6;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, 1fr);
+}
+.percentBoard label {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  font-size: min(3vh, 4.8vw);
+  padding-left: var(--side);
+  color: var(--normal-ink);
+}
+.percentBoard input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  text-align: right;
+  padding-right: var(--side);
+  font-size: 3vh;
+  display: flex;
+  font-family: var(--font);
+  font-weight: 200;
+  letter-spacing: 2px;
+  outline: none;
+  min-width: 0;
+  user-select: text;
+  color: var(--normal-ink);
+}
+.percentBoard input::placeholder {
+  font-size: 3vh;
+  font-family: var(--font);
+  font-weight: 400;
+  letter-spacing: 2px;
+  color: var(--placeholder);
+}
+.n,
+.p {
+  grid-column: 1/3;
+}
+#number,
+#percent {
+  grid-column: 3/5;
+}
+.n,
+#number {
+  grid-row: 1;
+}
+.p,
+#percent {
+  grid-row: 2;
+}
+.percentBoard .r {
+  grid-column: 1;
+  grid-row: 3;
+}
+.percentBoard #result {
+  grid-column: 2/5;
+  min-width: 0;
+  line-height: 10dvh;
+  white-space: nowrap;
+  text-align: right;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-weight: 200;
+  letter-spacing: 1px;
+  font-size: min(3vh, 5vw);
+  grid-row: 3;
+  color: var(--percent-result);
+  padding-right: var(--result-gap);
+}
+.percentBoard #result:empty::before {
+  content: '0';
+  font-weight: 400;
+}
+#copyPercent {
+  grid-area: 3/4/4/5;
+  justify-self: end;
+  width: 44px;
+  margin-right: max(0px, var(--side) - 12px);
+  border: none;
+  background: transparent;
+  color: var(--active-ink);
+  font-size: clamp(15px, 2.4vh, 23px);
+  -webkit-tap-highlight-color: transparent;
+}
+.percentBoard .copyNotice {
+  grid-area: 3/2/4/5;
+  top: calc(50% + 1.9vh);
+  right: var(--result-gap);
+}
+.inpBoard {
+  grid-column: 1/5;
+  grid-row: 6/11;
+  grid-template-rows: repeat(4, 1fr);
+}
+.inpBoard button:disabled {
+  opacity: 0.65;
+}
+.inpBoard .cl {
+  grid-column: 4;
+  grid-row: 1/3;
+}
+.perBack {
+  grid-column: 4;
+  grid-row: 3/5;
+}
+
+/* Журнал. Строки и даты создаются при открытии из main.js. */
+.journalBoard {
+  grid-column: 1/5;
+  grid-row: 2/11;
+  grid-template-rows: repeat(9, 1fr);
+}
+.outBoard {
+  grid-column: 1/5;
+  grid-row: 1/9;
+  grid-template-rows: repeat(8, 1fr);
+}
+.hysBoard {
+  grid-column: 1/5;
+  grid-row: 1/9;
+  outline: none;
+  border: none;
+  background: transparent;
+  padding: 12px 5vw;
+  color: var(--active-ink);
+  letter-spacing: 2px;
+  font: 400 4vh 'Roboto Condensed';
+  overflow: auto;
+}
+.historyDate,
+.historyRow time {
+  color: var(--secondary-ink);
+  font-size: clamp(13px, 2vh, 18px);
+  letter-spacing: 0.5px;
+}
+.historyDate {
+  font-weight: 400;
+  margin: 1.25em 0 0.35em;
+}
+.historyDate:first-child {
+  margin-top: 0;
+}
+.historyRow {
+  display: flex;
+  align-items: center;
+  padding: 0.55vh 0;
+}
+.historyRow + .historyRow {
+  border-top: 1px solid rgba(135, 145, 160, 0.23);
+}
+.historyRow time {
+  white-space: nowrap;
+  margin-left: 0.6em;
+  flex: none;
+}
+.historyRow button {
+  font: inherit;
+  letter-spacing: inherit;
+  background: transparent;
+  color: inherit;
+  border: none;
+  min-height: 46px;
+}
+.historyRow button:first-child {
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  flex: 1;
+  min-width: 0;
+  font-size: 73%;
+}
+.historyRow button:last-child {
+  flex-shrink: 0;
+  width: 44px;
+  font-size: clamp(14px, 2vh, 19px);
+}
+.hysPanel {
+  grid-column: 1/5;
+  grid-row: 9/10;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: none;
+}
+.hysPanel button {
+  font-size: var(--key-size);
+  background: none;
+  outline: none;
+  border: none;
+  color: var(--active-ink);
+  min-width: 44px;
+  min-height: 44px;
+}
+#undo {
+  margin-right: 10vw;
+}
+#undo:disabled,
+#copyPercent:disabled {
+  color: #888;
+  opacity: 0.55;
+}
+.app .hysClr:active {
+  color: var(--normal-ink);
+}
+
+/* Низкие экраны и системное ограничение анимации */
+@media (max-height: 600px) {
+  #ioBoard {
+    grid-template-rows: repeat(3, minmax(0, 1fr)) 8vh;
+  }
+  .form_radio_btn label {
+    font-size: max(14px, 2.5vh);
+  }
+}
+@media (max-height: 440px) {
+  .copyNotice {
+    font-size: 2.3dvh;
+  }
+}
+
+/* Все переходы и анимации включаются только при разрешённом движении. */
+@media (prefers-reduced-motion: no-preference) {
+  .app {
+    transition: grid-template-rows 0.27s var(--ease);
+  }
+  .app button {
+    transition:
+      color 0.1s,
+      background-color 0.2s;
+  }
+  .app :is(.appHeader, #ioBoard, .percentBoard, .form_radio_btn label) {
+    transition-property: background-color, color, height;
+    transition-duration: 0.2s, 0.2s, 0.27s;
+    transition-timing-function: var(--ease);
+  }
+  #appMenu {
+    transition:
+      opacity 0.22s var(--ease),
+      visibility 0s 0.22s;
+  }
+  #appMenu.menuActive {
+    transition: opacity 0.28s var(--ease);
+  }
+  .menuActive .menuPage {
+    animation: enterPage 0.25s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  #haptic::before {
+    transition: transform 0.18s var(--ease);
+  }
+  .copyNotice {
+    transition: opacity 0.16s ease;
+  }
+  #panel .adBtn i {
+    transition: transform 0.2s ease-in-out;
+  }
+  #additionalOper {
+    transition: opacity 0.24s var(--ease);
+  }
+  .percentBoard label:hover {
+    transition: 0.3s ease;
+  }
+
+  /* При смене палитры убираем только переходы цвета. Высота, движение
+     панелей и анимация значков продолжают работать. */
+  [data-switching-theme] .app button {
+    transition-property: none;
+  }
+  [data-switching-theme] .app :is(.appHeader, #ioBoard, .percentBoard, .form_radio_btn label) {
+    transition-property: height;
+    transition-duration: 0.27s;
+  }
+  [data-switching-theme] .percentBoard label:hover {
+    transition: all 0.3s ease, color 0s, background-color 0s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app,
+  .app *,
+  #haptic::before {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* При переходах на экран процентов шапка и клавиатура сменяются в одном кадре. */
+.app[data-screen='percentCalc'] #appMenu,
+.app[data-screen='percentCalc'] #appMenu *,
+.app[data-from-percent] #appMenu,
+.app[data-from-percent] #appMenu * {
+  transition: none;
+  animation: none;
+}
+
+/* Длинные русские подписи остаются в пределах исходных ячеек. */
+.settings #language {
+  width: 10em;
+  max-width: 100%;
+}
+:lang(ru) .form_radio_btn label {
+  padding-inline: 8px;
+  width: max(calc(60px + 4em), 6em);
+}
+:lang(ru) .percentModes button {
+  text-wrap: balance;
+  line-height: 1.15;
+}
+:lang(ru) .menuGrid button {
+  font-size: clamp(14px, 4.2vw, 21px);
+  white-space: nowrap;
+}
+@media (min-width: 700px) and (orientation: landscape) {
+  :lang(ru) .menuGrid button {
+    font-size: min(2.15vw, 21px);
+  }
+}
