@@ -1,0 +1,3 @@
+<resources>
+    <string name="recovery_failed">Не удалось восстановить калькулятор. Откройте Calc+ снова.</string>
+</resources>
