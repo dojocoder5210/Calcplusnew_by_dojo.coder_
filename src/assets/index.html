@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="frame-src 'none'; object-src 'none'; base-uri 'none'">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+  <meta name="viewport" content="initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Calc+</title>
+  <script>
+    // Определяем палитру до загрузки стилей и первой отрисовки.
+    (() => {
+      const root = document.documentElement;
+      const native = window.CalcTheme;
+      const media = window.matchMedia('(prefers-color-scheme: dark)');
+      let mode = 'dark';
+      try {
+        const saved = native ? native.getMode() : localStorage.getItem('calc.theme');
+        if (['dark', 'light', 'system'].includes(saved)) mode = saved;
+      } catch (_) { /* Хранилище браузера может быть недоступно. */ }
+
+      let restoreFrame;
+      function apply(choiceChanged = false) {
+        const dark = native ? native.isDark() : media.matches;
+        const palette = mode === 'system' ? (dark ? 'dark' : 'light') : mode;
+        const paletteChanged = root.dataset.theme !== palette;
+        // Выбор «Системная» может поменять только выделение радиокнопки.
+        if (!paletteChanged && !choiceChanged) return;
+
+        if (root.dataset.theme) {
+          // Первый кадр применяет новую палитру. Во втором возвращаем переходы.
+          // Повторное нажатие отменяет восстановление от предыдущего выбора.
+          cancelAnimationFrame(restoreFrame);
+          root.setAttribute('data-switching-theme', '');
+          restoreFrame = requestAnimationFrame(() => {
+            restoreFrame = requestAnimationFrame(() => root.removeAttribute('data-switching-theme'));
+          });
+        }
+        if (paletteChanged) {
+          root.dataset.theme = palette;
+          native?.paletteReady?.(palette === 'light');
+        }
+      }
+      apply();
+      function systemChanged() {
+        if (mode === 'system') apply();
+      }
+      if (native) window.addEventListener('calc-system-theme', systemChanged);
+      else if (media.addEventListener) media.addEventListener('change', systemChanged);
+      else media.addListener(systemChanged);
+
+      document.addEventListener('DOMContentLoaded', () => {
+        for (const radio of document.querySelectorAll('.theme-options input')) {
+          radio.checked = radio.value === mode;
+          radio.addEventListener('change', () => {
+            mode = radio.value;
+            apply(true);
+            try {
+              if (native) native.setMode(mode);
+              else localStorage.setItem('calc.theme', mode);
+            } catch (_) { /* Выбор остаётся активным в открытой вкладке. */ }
+          });
+        }
+      });
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/normalize.css">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="wfonts/css/all.min.css" />
+</head>
+
+<body>
+  <div class="app">
+    <div id="appMenu" inert>
+      <div class="appHeader">
+        <h1 data-i18n="menu"></h1>
+        <button class="menuClose" data-label="close"><i class="fal fa-times"></i></button>
+      </div>
+      <nav class="menuPage menuCont" id="grid" data-label="menu">
+        <div class="menuGrid">
+          <button data-page="calculator"><i class="fal fa-calculator"></i><span data-i18n="calculator"></span></button>
+          <button data-page="percentCalc" id="openPercent"><i class="fal fa-percent"></i><span data-i18n="percentCalc"></span></button>
+          <button data-page="theme"><i class="fal fa-adjust"></i><span data-i18n="theme"></span></button>
+          <button data-page="settings"><i class="fal fa-cog"></i><span data-i18n="settings"></span></button>
+          <button data-page="journal"><i class="fal fa-history"></i><span data-i18n="journal"></span></button>
+          <button data-page="about"><i class="fal fa-user-circle"></i><span data-i18n="about"></span></button>
+        </div>
+      </nav>
+      <section id="theme" class="menuPage menuCont theme-options" hidden>
+        <div class="form_radio_btn">
+          <input id="radio-1" type="radio" name="radio" value="dark" checked>
+          <label for="radio-1" data-i18n="dark"></label>
+        </div>
+
+        <div class="form_radio_btn">
+          <input id="radio-2" type="radio" name="radio" value="light">
+          <label for="radio-2" data-i18n="light"></label>
+        </div>
+
+        <div class="form_radio_btn">
+          <input id="radio-3" type="radio" name="radio" value="system">
+          <label for="radio-3" data-i18n="systemTheme"></label>
+        </div>
+      </section>
+      <section id="settings" class="menuPage menuCont settings" hidden>
+        <label for="precision" data-i18n="precision"></label>
+        <select id="precision"><option value="" data-i18n="auto"></option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select>
+        <label class="hapticOption"><span data-i18n="haptic"></span>
+          <input type="checkbox" role="switch" id="haptic" checked>
+        </label>
+        <label for="language" data-i18n="language"></label>
+        <select id="language"><option value="system" data-i18n="system"></option></select>
+      </section>
+      <div id="journal" class="journalBoard menuPage" hidden>
+        <div class="outBoard">
+          <div class="hysBoard"></div>
+        </div>
+        <div class="hysPanel">
+         <button id="undo" data-label="undo" disabled><i class="fal fa-undo"></i></button><button class="hysClr" data-label="clearHistory"><i class="fal fa-trash"></i></button>
+       </div>
+      </div>
+      <section id="about" class="menuPage menuCont" hidden>
+        <h2 data-i18n="developer"></h2>
+        <p>_dojo.coder_</p>
+        <h2 data-i18n="version"></h2>
+        <p>v3.0.0</p>
+      </section>
+    </div>
+    <div id="percentCalc">
+      <div class="appHeader">
+        <h1 data-i18n="percentCalc"></h1>
+        <button class="clsPerc" data-label="back"><i class="fal fa-arrow-left"></i></button>
+      </div>
+      <div class="percentModes">
+        <button data-mode="of" data-i18n="of"></button>
+        <button data-mode="ratio" data-i18n="ratio"></button>
+        <button data-mode="change" data-i18n="change"></button>
+      </div>
+      <div class="percentBoard">
+        <label class="n" for="number"></label>
+          <input type="text" id="number" placeholder="0" readonly />
+
+        <label class="p" for="percent"></label>
+          <input type="text" id="percent" placeholder="0" readonly />
+
+        <label class="r" for="result" data-i18n="result"></label>
+          <output id="result"></output>
+          <button id="copyPercent" data-label="copy" disabled><i class="fal fa-copy"></i></button>
+          <span class="copyNotice" role="status"></span>
+      </div>
+      <div class="inpBoard">
+        <button class="perBtn" data-key="1">1</button>
+        <button class="perBtn" data-key="2">2</button>
+        <button class="perBtn" data-key="3">3</button>
+        <button class="cl vt" data-label="clear"><i class="prClr fal fa-eraser"></i></button>
+        <button class="perBtn" data-key="4">4</button>
+        <button class="perBtn" data-key="5">5</button>
+        <button class="perBtn" data-key="6">6</button>
+        <button class="seven perBtn" data-key="7">7</button>
+        <button class="perBtn" data-key="8">8</button>
+        <button class="perBtn" data-key="9">9</button>
+        <button class="vt perBack" data-label="backspace"><i class="fal fa-arrow-left"></i></button>
+        <button class="perBtn" data-key="sign" data-label="sign">±</button>
+        <button data-key="0" class="perBtn zero">0</button>
+        <button class="perBtn" data-key="." data-label="decimal">•</button>
+      </div>
+    </div>
+
+    <div class="appHeader">
+      <h1>Calc+</h1>
+      <button class="openActive" data-label="menu"><i class="fal fa-bars"></i></button>
+    </div>
+    <div id="ioBoard">
+      <div id="n1" role="status" aria-atomic="true">
+        <div id="displayFormula" contenteditable="plaintext-only" inputmode="none" spellcheck="false" data-label="expression"></div>
+        <div class="resultSlot">
+          <div id="displayResult"></div>
+          <span class="copyNotice" role="status"></span>
+        </div>
+      </div>
+      <div id="panel">
+        <button class="jur panBtn" data-label="journal"><i class="fal fa-history"></i></button>
+        <button class="panBtn clr" data-label="clear"><i class="fal fa-eraser"></i></button>
+        <button class="panBtn backSpace" data-label="backspace"><i class="fal fa-arrow-left"></i></button>
+       <button class="adBtn panBtn" aria-expanded="false" data-label="science"><i class="fal fa-plus-circle"></i></button>
+      </div>
+    </div>
+    <div id="additionalOper" inert>
+        <button data-label="radians">rad</button>
+        <button data-key="sin" data-label="sin" class="adBt">sin</button>
+        <button data-key="cos" data-label="cos" class="adBt">cos</button>
+        <button data-key="ctg" data-label="ctg" class="adBt">ctg</button>
+        <button data-key="x^y" data-label="power" class="adBt">x<sup>y</sup></button>
+        <button data-key="ln" data-label="ln" class="adBt">ln</button>
+        <button data-key="lg" data-label="lg" class="adBt">lg</button>
+        <button data-key="x^2" data-label="square" class="adBt">x<sup>2</sup></button>
+        <button data-key="x^-1" data-label="reciprocal" class="adBt">x<sup>-1</sup></button>
+        <button data-key="sqrt" data-label="sqrt" class="adBt">&radic;x</button>
+        <button data-key="x!" data-label="factorial" class="adBt">x!</button>
+        <button data-key="pi" data-label="pi" class="adBt">π</button>
+    </div>
+    <div id="numBlock">
+        <button data-key="1" class="num">1</button>
+        <button data-key="2" class="num">2</button>
+        <button data-key="3" class="num">3</button>
+        <button data-key="+" data-label="add" class="vt num"><i class="fal fa-plus"></i></button>
+        <button data-key="4" class="num">4</button>
+        <button data-key="5" class="num">5</button>
+        <button data-key="6" class="num">6</button>
+        <button data-key="-" data-label="subtract" class="vt num"><i class="fal fa-minus"></i></button>
+        <button data-key="7" class="num">7</button>
+        <button data-key="8" class="num">8</button>
+        <button data-key="9" class="num">9</button>
+        <button data-key="*" data-label="multiply" class="vt num"><i class="fal fa-times"></i></button>
+        <button data-key="sign" data-label="sign" class="num">&minus;</button>
+        <button data-key="0" class="num">0</button>
+        <button data-key="." data-label="decimal" class="num">•</button>
+        <button data-key="/" data-label="divide" class="vt num"><i class="fal fa-divide"></i></button>
+        <button class="num prc" data-key="%" data-label="percentKey">%</button>
+        <button data-key="(" data-label="open" class="num">(</button>
+        <button data-key=")" data-label="end" class="num">)</button>
+        <button class="equal" disabled data-label="equals"><i class="fal fa-equals"></i></button>
+    </div>
+  </div>
+  <script src="js/i18n.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>
