@@ -22,6 +22,20 @@ public final class MainActivity extends Activity {
     private volatile WebView web;
     private boolean rendererRetried;
     private FrameLayout root;
+    private volatile String draft;
+
+    // Снимок нужен синхронно в onSaveInstanceState; не ждём ответа WebView.
+    public final class Draft {
+        @JavascriptInterface public String load() { return draft; }
+        @JavascriptInterface public void update(String json) {
+            if (json != null && json.length() <= 16384) draft = json;
+        }
+    }
+
+    @Override protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putString("draft", draft);
+    }
 
     // WebView может сообщать язык браузера вместо предпочтительного языка Android.
     public final class Language {
@@ -142,6 +156,11 @@ public final class MainActivity extends Activity {
     }
 
     private void applyTheme(boolean light) {
+        // На Android 14 системные панели ещё не прозрачны по умолчанию.
+        if (android.os.Build.VERSION.SDK_INT == 34) {
+            getWindow().setStatusBarColor(light ? Color.WHITE : Color.BLACK);
+            getWindow().setNavigationBarColor(light ? Color.WHITE : Color.BLACK);
+        }
         root.setBackgroundColor(light ? Color.WHITE : Color.rgb(24,25,29));
         if (web != null) web.setBackgroundColor(light ? Color.rgb(229,231,235) : Color.rgb(15,16,18));
         getWindow().setNavigationBarContrastEnforced(!light);
@@ -157,6 +176,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
+        if (saved != null) draft = saved.getString("draft");
         getWindow().setDecorFitsSystemWindows(false);
         root = new FrameLayout(this);
         root.setOnApplyWindowInsetsListener((v, insets) -> {
@@ -170,6 +190,7 @@ public final class MainActivity extends Activity {
 
     private void openCalculator() {
         web = new WebView(this);
+        web.addJavascriptInterface(new Draft(), "CalcDraft");
         web.addJavascriptInterface(language, "CalcLanguage");
         web.addJavascriptInterface(theme, "CalcTheme");
         web.addJavascriptInterface(new Haptics(), "CalcHaptics");

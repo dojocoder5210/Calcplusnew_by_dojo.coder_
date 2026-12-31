@@ -5,6 +5,7 @@ const i18n = (() => {
     en: {
       languageName: 'English', language: 'Language', system: 'System',
       menu: 'Menu', calculator: 'Calculator', percentCalc: 'Percent', theme: 'Theme',
+      converter: 'Number Systems', baseFrom: 'Input base', baseTo: 'Output base', swap: 'Swap bases',
       settings: 'Settings', journal: 'History', about: 'About', developer: 'Developer',
       version: 'Version', dark: 'Dark', light: 'Light', systemTheme: 'System',
       precision: 'Decimal places', auto: 'Auto', haptic: 'Haptic feedback',
@@ -29,6 +30,7 @@ const i18n = (() => {
     ru: {
       languageName: 'Русский', language: 'Язык', system: 'Системный',
       menu: 'Меню', calculator: 'Калькулятор', percentCalc: 'Проценты', theme: 'Тема',
+      converter: 'Системы счисления', baseFrom: 'Исходная система счисления', baseTo: 'Система счисления результата', swap: 'Поменять системы местами',
       settings: 'Настройки', journal: 'История', about: 'О приложении', developer: 'Разработчик',
       version: 'Версия', dark: 'Тёмная', light: 'Светлая', systemTheme: 'Системная',
       precision: 'Знаков после запятой', auto: 'Авто', haptic: 'Виброотклик',

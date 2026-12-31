@@ -67,24 +67,47 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/normalize.css">
   <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="wfonts/css/all.min.css" />
 </head>
 
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
+  <symbol id="ph-circle-half" viewBox="0 0 256 256"><path d="M128,26A102,102,0,1,0,230,128,102.12,102.12,0,0,0,128,26Zm6,12.2a89.86,89.86,0,0,1,20,3.63V214.17a89.86,89.86,0,0,1-20,3.63Zm32,8.23a90.48,90.48,0,0,1,20,12.81V196.76a90.48,90.48,0,0,1-20,12.81ZM38,128a90.12,90.12,0,0,1,84-89.8V217.8A90.12,90.12,0,0,1,38,128Zm160,56.5V71.5a89.81,89.81,0,0,1,0,113Z"/></symbol>
+  <symbol id="ph-caret-down" viewBox="0 0 256 256"><path d="M212.24,100.24l-80,80a6,6,0,0,1-8.48,0l-80-80a6,6,0,0,1,8.48-8.48L128,167.51l75.76-75.75a6,6,0,0,1,8.48,8.48Z"/></symbol>
+  <symbol id="ph-arrow-left" viewBox="0 0 256 256"><path d="M222,128a6,6,0,0,1-6,6H54.49l61.75,61.76a6,6,0,1,1-8.48,8.48l-72-72a6,6,0,0,1,0-8.48l72-72a6,6,0,0,1,8.48,8.48L54.49,122H216A6,6,0,0,1,222,128Z"/></symbol>
+  <symbol id="ph-list" viewBox="0 0 256 256"><path d="M222,128a6,6,0,0,1-6,6H40a6,6,0,0,1,0-12H216A6,6,0,0,1,222,128ZM40,70H216a6,6,0,0,0,0-12H40a6,6,0,0,0,0,12ZM216,186H40a6,6,0,0,0,0,12H216a6,6,0,0,0,0-12Z"/></symbol>
+  <symbol id="ph-calculator" viewBox="0 0 256 256"><path d="M176,58H80a6,6,0,0,0-6,6v48a6,6,0,0,0,6,6h96a6,6,0,0,0,6-6V64A6,6,0,0,0,176,58Zm-6,48H86V70h84Zm30-80H56A14,14,0,0,0,42,40V216a14,14,0,0,0,14,14H200a14,14,0,0,0,14-14V40A14,14,0,0,0,200,26Zm2,190a2,2,0,0,1-2,2H56a2,2,0,0,1-2-2V40a2,2,0,0,1,2-2H200a2,2,0,0,1,2,2ZM98,148a10,10,0,1,1-10-10A10,10,0,0,1,98,148Zm40,0a10,10,0,1,1-10-10A10,10,0,0,1,138,148Zm40,0a10,10,0,1,1-10-10A10,10,0,0,1,178,148ZM98,188a10,10,0,1,1-10-10A10,10,0,0,1,98,188Zm40,0a10,10,0,1,1-10-10A10,10,0,0,1,138,188Zm40,0a10,10,0,1,1-10-10A10,10,0,0,1,178,188Z"/></symbol>
+  <symbol id="ph-check" viewBox="0 0 256 256"><path d="M228.24,76.24l-128,128a6,6,0,0,1-8.48,0l-56-56a6,6,0,0,1,8.48-8.48L96,191.51,219.76,67.76a6,6,0,0,1,8.48,8.48Z"/></symbol>
+  <symbol id="ph-gear" viewBox="0 0 256 256"><path d="M128,82a46,46,0,1,0,46,46A46.06,46.06,0,0,0,128,82Zm0,80a34,34,0,1,1,34-34A34,34,0,0,1,128,162ZM214,130.84c.06-1.89.06-3.79,0-5.68L229.33,106a6,6,0,0,0,1.11-5.29A105.34,105.34,0,0,0,219.76,74.9a6,6,0,0,0-4.53-3l-24.45-2.71q-1.93-2.07-4-4l-2.72-24.46a6,6,0,0,0-3-4.53,105.65,105.65,0,0,0-25.77-10.66A6,6,0,0,0,150,26.68l-19.2,15.37c-1.89-.06-3.79-.06-5.68,0L106,26.67a6,6,0,0,0-5.29-1.11A105.34,105.34,0,0,0,74.9,36.24a6,6,0,0,0-3,4.53L69.23,65.22q-2.07,1.94-4,4L40.76,72a6,6,0,0,0-4.53,3,105.65,105.65,0,0,0-10.66,25.77A6,6,0,0,0,26.68,106l15.37,19.2c-.06,1.89-.06,3.79,0,5.68L26.67,150.05a6,6,0,0,0-1.11,5.29A105.34,105.34,0,0,0,36.24,181.1a6,6,0,0,0,4.53,3l24.45,2.71q1.94,2.07,4,4L72,215.24a6,6,0,0,0,3,4.53,105.65,105.65,0,0,0,25.77,10.66,6,6,0,0,0,5.29-1.11L125.16,214c1.89.06,3.79.06,5.68,0l19.21,15.38a6,6,0,0,0,3.75,1.31,6.2,6.2,0,0,0,1.54-.2,105.34,105.34,0,0,0,25.76-10.68,6,6,0,0,0,3-4.53l2.71-24.45q2.07-1.93,4-4l24.46-2.72a6,6,0,0,0,4.53-3,105.49,105.49,0,0,0,10.66-25.77,6,6,0,0,0-1.11-5.29Zm-3.1,41.63-23.64,2.63a6,6,0,0,0-3.82,2,75.14,75.14,0,0,1-6.31,6.31,6,6,0,0,0-2,3.82l-2.63,23.63A94.28,94.28,0,0,1,155.14,218l-18.57-14.86a6,6,0,0,0-3.75-1.31h-.36a78.07,78.07,0,0,1-8.92,0,6,6,0,0,0-4.11,1.3L100.87,218a94.13,94.13,0,0,1-17.34-7.17L80.9,187.21a6,6,0,0,0-2-3.82,75.14,75.14,0,0,1-6.31-6.31,6,6,0,0,0-3.82-2l-23.63-2.63A94.28,94.28,0,0,1,38,155.14l14.86-18.57a6,6,0,0,0,1.3-4.11,78.07,78.07,0,0,1,0-8.92,6,6,0,0,0-1.3-4.11L38,100.87a94.13,94.13,0,0,1,7.17-17.34L68.79,80.9a6,6,0,0,0,3.82-2,75.14,75.14,0,0,1,6.31-6.31,6,6,0,0,0,2-3.82l2.63-23.63A94.28,94.28,0,0,1,100.86,38l18.57,14.86a6,6,0,0,0,4.11,1.3,78.07,78.07,0,0,1,8.92,0,6,6,0,0,0,4.11-1.3L155.13,38a94.13,94.13,0,0,1,17.34,7.17l2.63,23.64a6,6,0,0,0,2,3.82,75.14,75.14,0,0,1,6.31,6.31,6,6,0,0,0,3.82,2l23.63,2.63A94.28,94.28,0,0,1,218,100.86l-14.86,18.57a6,6,0,0,0-1.3,4.11,78.07,78.07,0,0,1,0,8.92,6,6,0,0,0,1.3,4.11L218,155.13A94.13,94.13,0,0,1,210.85,172.47Z"/></symbol>
+  <symbol id="ph-copy" viewBox="0 0 256 256"><path d="M216,34H88a6,6,0,0,0-6,6V82H40a6,6,0,0,0-6,6V216a6,6,0,0,0,6,6H168a6,6,0,0,0,6-6V174h42a6,6,0,0,0,6-6V40A6,6,0,0,0,216,34ZM162,210H46V94H162Zm48-48H174V88a6,6,0,0,0-6-6H94V46H210Z"/></symbol>
+  <symbol id="ph-divide" viewBox="0 0 256 256"><path d="M222,128a6,6,0,0,1-6,6H40a6,6,0,0,1,0-12H216A6,6,0,0,1,222,128ZM128,78a14,14,0,1,0-14-14A14,14,0,0,0,128,78Zm0,100a14,14,0,1,0,14,14A14,14,0,0,0,128,178Z"/></symbol>
+  <symbol id="ph-equals" viewBox="0 0 256 256"><path d="M222,160a6,6,0,0,1-6,6H40a6,6,0,0,1,0-12H216A6,6,0,0,1,222,160ZM40,102H216a6,6,0,0,0,0-12H40a6,6,0,0,0,0,12Z"/></symbol>
+  <symbol id="ph-eraser" viewBox="0 0 256 256"><path d="M223.57,81.81,182.19,40.43a22,22,0,0,0-31.12,0L32.43,159.07a22,22,0,0,0,0,31.11L62.5,220.24A6,6,0,0,0,66.74,222H216a6,6,0,0,0,0-12H126.49l97.08-97.08A22,22,0,0,0,223.57,81.81ZM109.51,210H69.22l-28.3-28.3a10,10,0,0,1,0-14.15L96,112.48,151.52,168ZM215.08,104.44,160,159.51,104.48,104l55.08-55.07a10,10,0,0,1,14.14,0l41.38,41.37A10,10,0,0,1,215.08,104.44Z"/></symbol>
+  <symbol id="ph-arrows-left-right" viewBox="0 0 256 256"><path d="M212.24,171.76a6,6,0,0,1,0,8.48l-32,32a6,6,0,0,1-8.48-8.48L193.51,182H48a6,6,0,0,1,0-12H193.51l-21.75-21.76a6,6,0,0,1,8.48-8.48ZM75.76,116.24a6,6,0,0,0,8.48-8.48L62.49,86H208a6,6,0,0,0,0-12H62.49L84.24,52.24a6,6,0,0,0-8.48-8.48l-32,32a6,6,0,0,0,0,8.48Z"/></symbol>
+  <symbol id="ph-clock-counter-clockwise" viewBox="0 0 256 256"><path d="M134,80v44.6l37.09,22.25a6,6,0,0,1-6.18,10.3l-40-24A6,6,0,0,1,122,128V80a6,6,0,0,1,12,0Zm-6-46A93.4,93.4,0,0,0,61.51,61.56c-8.58,8.68-16,17-23.51,25.8V64a6,6,0,0,0-12,0v40a6,6,0,0,0,6,6H72a6,6,0,0,0,0-12H44.73C52.86,88.29,60.79,79.35,70,70a82,82,0,1,1,1.7,117.62,6,6,0,1,0-8.24,8.72A94,94,0,1,0,128,34Z"/></symbol>
+  <symbol id="ph-minus" viewBox="0 0 256 256"><path d="M222,128a6,6,0,0,1-6,6H40a6,6,0,0,1,0-12H216A6,6,0,0,1,222,128Z"/></symbol>
+  <symbol id="ph-percent" viewBox="0 0 256 256"><path d="M204.24,60.23l-144,144a6,6,0,0,1-8.48-8.48l144-144a6,6,0,1,1,8.48,8.49ZM52,100A34,34,0,1,1,76,110,33.78,33.78,0,0,1,52,100Zm2-24a22,22,0,1,0,6.44-15.56A21.86,21.86,0,0,0,54,76ZM214,180A34,34,0,1,1,204,156,33.78,33.78,0,0,1,214,180Zm-12,0a21.87,21.87,0,0,0-6.44-15.56h0A22,22,0,1,0,202,180Z"/></symbol>
+  <symbol id="ph-plus" viewBox="0 0 256 256"><path d="M222,128a6,6,0,0,1-6,6H134v82a6,6,0,0,1-12,0V134H40a6,6,0,0,1,0-12h82V40a6,6,0,0,1,12,0v82h82A6,6,0,0,1,222,128Z"/></symbol>
+  <symbol id="ph-plus-circle" viewBox="0 0 256 256"><path d="M128,26A102,102,0,1,0,230,128,102.12,102.12,0,0,0,128,26Zm0,192a90,90,0,1,1,90-90A90.1,90.1,0,0,1,128,218Zm46-90a6,6,0,0,1-6,6H134v34a6,6,0,0,1-12,0V134H88a6,6,0,0,1,0-12h34V88a6,6,0,0,1,12,0v34h34A6,6,0,0,1,174,128Z"/></symbol>
+  <symbol id="ph-x" viewBox="0 0 256 256"><path d="M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z"/></symbol>
+  <symbol id="ph-trash" viewBox="0 0 256 256"><path d="M216,50H174V40a22,22,0,0,0-22-22H104A22,22,0,0,0,82,40V50H40a6,6,0,0,0,0,12H50V208a14,14,0,0,0,14,14H192a14,14,0,0,0,14-14V62h10a6,6,0,0,0,0-12ZM94,40a10,10,0,0,1,10-10h48a10,10,0,0,1,10,10V50H94ZM194,208a2,2,0,0,1-2,2H64a2,2,0,0,1-2-2V62H194ZM110,104v64a6,6,0,0,1-12,0V104a6,6,0,0,1,12,0Zm48,0v64a6,6,0,0,1-12,0V104a6,6,0,0,1,12,0Z"/></symbol>
+  <symbol id="ph-arrow-counter-clockwise" viewBox="0 0 256 256"><path d="M222,128a94,94,0,0,1-92.74,94H128a93.43,93.43,0,0,1-64.5-25.65,6,6,0,1,1,8.24-8.72A82,82,0,1,0,70,70l-.19.19L39.44,98H72a6,6,0,0,1,0,12H24a6,6,0,0,1-6-6V56a6,6,0,0,1,12,0V90.34L61.63,61.4A94,94,0,0,1,222,128Z"/></symbol>
+  <symbol id="ph-user-circle" viewBox="0 0 256 256"><path d="M128,26A102,102,0,1,0,230,128,102.12,102.12,0,0,0,128,26ZM71.44,198a66,66,0,0,1,113.12,0,89.8,89.8,0,0,1-113.12,0ZM94,120a34,34,0,1,1,34,34A34,34,0,0,1,94,120Zm99.51,69.64a77.53,77.53,0,0,0-40-31.38,46,46,0,1,0-51,0,77.53,77.53,0,0,0-40,31.38,90,90,0,1,1,131,0Z"/></symbol>
+</svg>
   <div class="app">
     <div id="appMenu" inert>
       <div class="appHeader">
         <h1 data-i18n="menu"></h1>
-        <button class="menuClose" data-label="close"><i class="fal fa-times"></i></button>
+        <button class="menuClose" data-label="close"><i aria-hidden="true" class="icon"><svg><use href="#ph-x"></use></svg></i></button>
       </div>
       <nav class="menuPage menuCont" id="grid" data-label="menu">
         <div class="menuGrid">
-          <button data-page="calculator"><i class="fal fa-calculator"></i><span data-i18n="calculator"></span></button>
-          <button data-page="percentCalc" id="openPercent"><i class="fal fa-percent"></i><span data-i18n="percentCalc"></span></button>
-          <button data-page="theme"><i class="fal fa-adjust"></i><span data-i18n="theme"></span></button>
-          <button data-page="settings"><i class="fal fa-cog"></i><span data-i18n="settings"></span></button>
-          <button data-page="journal"><i class="fal fa-history"></i><span data-i18n="journal"></span></button>
-          <button data-page="about"><i class="fal fa-user-circle"></i><span data-i18n="about"></span></button>
+          <button data-page="calculator"><i aria-hidden="true" class="icon"><svg><use href="#ph-calculator"></use></svg></i><span data-i18n="calculator"></span></button>
+          <button data-page="percentCalc" id="openPercent"><i aria-hidden="true" class="icon"><svg><use href="#ph-percent"></use></svg></i><span data-i18n="percentCalc"></span></button>
+          <button data-page="theme"><i aria-hidden="true" class="icon"><svg><use href="#ph-circle-half"></use></svg></i><span data-i18n="theme"></span></button>
+          <button data-page="settings"><i aria-hidden="true" class="icon"><svg><use href="#ph-gear"></use></svg></i><span data-i18n="settings"></span></button>
+          <button data-page="journal"><i aria-hidden="true" class="icon"><svg><use href="#ph-clock-counter-clockwise"></use></svg></i><span data-i18n="journal"></span></button>
+          <button data-page="about"><i aria-hidden="true" class="icon"><svg><use href="#ph-user-circle"></use></svg></i><span data-i18n="about"></span></button>
+          <button data-page="converter"><i aria-hidden="true" class="icon"><svg><use href="#ph-arrows-left-right"></use></svg></i><span data-i18n="converter"></span></button>
         </div>
       </nav>
       <section id="theme" class="menuPage menuCont theme-options" hidden>
@@ -117,20 +140,20 @@
           <div class="hysBoard"></div>
         </div>
         <div class="hysPanel">
-         <button id="undo" data-label="undo" disabled><i class="fal fa-undo"></i></button><button class="hysClr" data-label="clearHistory"><i class="fal fa-trash"></i></button>
+         <button id="undo" data-label="undo" disabled><i aria-hidden="true" class="icon"><svg><use href="#ph-arrow-counter-clockwise"></use></svg></i></button><button class="hysClr" data-label="clearHistory"><i aria-hidden="true" class="icon"><svg><use href="#ph-trash"></use></svg></i></button>
        </div>
       </div>
       <section id="about" class="menuPage menuCont" hidden>
         <h2 data-i18n="developer"></h2>
         <p>_dojo.coder_</p>
         <h2 data-i18n="version"></h2>
-        <p>v3.0.0</p>
+        <p>v3.1.0</p>
       </section>
     </div>
     <div id="percentCalc">
       <div class="appHeader">
         <h1 data-i18n="percentCalc"></h1>
-        <button class="clsPerc" data-label="back"><i class="fal fa-arrow-left"></i></button>
+        <button class="clsPerc" data-label="back"><i aria-hidden="true" class="icon"><svg><use href="#ph-arrow-left"></use></svg></i></button>
       </div>
       <div class="percentModes">
         <button data-mode="of" data-i18n="of"></button>
@@ -146,21 +169,21 @@
 
         <label class="r" for="result" data-i18n="result"></label>
           <output id="result"></output>
-          <button id="copyPercent" data-label="copy" disabled><i class="fal fa-copy"></i></button>
+          <button id="copyPercent" data-label="copy" disabled><i aria-hidden="true" class="icon"><svg><use href="#ph-copy"></use></svg></i></button>
           <span class="copyNotice" role="status"></span>
       </div>
       <div class="inpBoard">
         <button class="perBtn" data-key="1">1</button>
         <button class="perBtn" data-key="2">2</button>
         <button class="perBtn" data-key="3">3</button>
-        <button class="cl vt" data-label="clear"><i class="prClr fal fa-eraser"></i></button>
+        <button class="cl vt" data-label="clear"><i aria-hidden="true" class="icon"><svg><use href="#ph-eraser"></use></svg></i></button>
         <button class="perBtn" data-key="4">4</button>
         <button class="perBtn" data-key="5">5</button>
         <button class="perBtn" data-key="6">6</button>
         <button class="seven perBtn" data-key="7">7</button>
         <button class="perBtn" data-key="8">8</button>
         <button class="perBtn" data-key="9">9</button>
-        <button class="vt perBack" data-label="backspace"><i class="fal fa-arrow-left"></i></button>
+        <button class="vt perBack" data-label="backspace"><i aria-hidden="true" class="icon"><svg><use href="#ph-arrow-left"></use></svg></i></button>
         <button class="perBtn" data-key="sign" data-label="sign">±</button>
         <button data-key="0" class="perBtn zero">0</button>
         <button class="perBtn" data-key="." data-label="decimal">•</button>
@@ -169,7 +192,7 @@
 
     <div class="appHeader">
       <h1>Calc+</h1>
-      <button class="openActive" data-label="menu"><i class="fal fa-bars"></i></button>
+      <button class="openActive" data-label="menu"><i aria-hidden="true" class="icon"><svg><use href="#ph-list"></use></svg></i></button>
     </div>
     <div id="ioBoard">
       <div id="n1" role="status" aria-atomic="true">
@@ -180,10 +203,10 @@
         </div>
       </div>
       <div id="panel">
-        <button class="jur panBtn" data-label="journal"><i class="fal fa-history"></i></button>
-        <button class="panBtn clr" data-label="clear"><i class="fal fa-eraser"></i></button>
-        <button class="panBtn backSpace" data-label="backspace"><i class="fal fa-arrow-left"></i></button>
-       <button class="adBtn panBtn" aria-expanded="false" data-label="science"><i class="fal fa-plus-circle"></i></button>
+        <button class="jur panBtn" data-label="journal"><i aria-hidden="true" class="icon"><svg><use href="#ph-clock-counter-clockwise"></use></svg></i></button>
+        <button class="panBtn clr" data-label="clear"><i aria-hidden="true" class="icon"><svg><use href="#ph-eraser"></use></svg></i></button>
+        <button class="panBtn backSpace" data-label="backspace"><i aria-hidden="true" class="icon"><svg><use href="#ph-arrow-left"></use></svg></i></button>
+       <button class="adBtn panBtn" aria-expanded="false" data-label="science"><i aria-hidden="true" class="icon"><svg><use href="#ph-plus-circle"></use></svg></i></button>
       </div>
     </div>
     <div id="additionalOper" inert>
@@ -204,23 +227,72 @@
         <button data-key="1" class="num">1</button>
         <button data-key="2" class="num">2</button>
         <button data-key="3" class="num">3</button>
-        <button data-key="+" data-label="add" class="vt num"><i class="fal fa-plus"></i></button>
+        <button data-key="+" data-label="add" class="vt num"><i aria-hidden="true" class="icon"><svg><use href="#ph-plus"></use></svg></i></button>
         <button data-key="4" class="num">4</button>
         <button data-key="5" class="num">5</button>
         <button data-key="6" class="num">6</button>
-        <button data-key="-" data-label="subtract" class="vt num"><i class="fal fa-minus"></i></button>
+        <button data-key="-" data-label="subtract" class="vt num"><i aria-hidden="true" class="icon"><svg><use href="#ph-minus"></use></svg></i></button>
         <button data-key="7" class="num">7</button>
         <button data-key="8" class="num">8</button>
         <button data-key="9" class="num">9</button>
-        <button data-key="*" data-label="multiply" class="vt num"><i class="fal fa-times"></i></button>
+        <button data-key="*" data-label="multiply" class="vt num"><i aria-hidden="true" class="icon"><svg><use href="#ph-x"></use></svg></i></button>
         <button data-key="sign" data-label="sign" class="num">&minus;</button>
         <button data-key="0" class="num">0</button>
         <button data-key="." data-label="decimal" class="num">•</button>
-        <button data-key="/" data-label="divide" class="vt num"><i class="fal fa-divide"></i></button>
+        <button data-key="/" data-label="divide" class="vt num"><i aria-hidden="true" class="icon"><svg><use href="#ph-divide"></use></svg></i></button>
         <button class="num prc" data-key="%" data-label="percentKey">%</button>
         <button data-key="(" data-label="open" class="num">(</button>
         <button data-key=")" data-label="end" class="num">)</button>
-        <button class="equal" disabled data-label="equals"><i class="fal fa-equals"></i></button>
+        <button class="equal" disabled data-label="equals"><i aria-hidden="true" class="icon"><svg><use href="#ph-equals"></use></svg></i></button>
+    </div>
+    <div id="converter">
+      <div class="appHeader">
+        <h1 data-i18n="converter"></h1>
+        <button data-label="back"><i aria-hidden="true" class="icon"><svg><use href="#ph-arrow-left"></use></svg></i></button>
+      </div>
+      <div class="baseBoard">
+        <label class="basePicker">
+          <select id="baseFrom" data-label="baseFrom">
+            <option value="2">BIN</option><option value="8">OCT</option>
+            <option value="10" selected>DEC</option><option value="16">HEX</option>
+          </select>
+          <i aria-hidden="true" class="icon"><svg><use href="#ph-caret-down"></use></svg></i>
+        </label>
+        <div id="baseInput" data-label="number" contenteditable="plaintext-only" inputmode="none" spellcheck="false"></div>
+        <label class="basePicker">
+          <select id="baseTo" data-label="baseTo">
+            <option value="2" selected>BIN</option><option value="8">OCT</option>
+            <option value="10">DEC</option><option value="16">HEX</option>
+          </select>
+          <i aria-hidden="true" class="icon"><svg><use href="#ph-caret-down"></use></svg></i>
+        </label>
+        <div class="resultSlot">
+          <div id="baseResult" aria-live="polite"></div>
+          <span class="copyNotice" role="status"></span>
+        </div>
+      </div>
+      <div class="inpBoard">
+        <button data-key="1">1</button>
+        <button data-key="2">2</button>
+        <button data-key="3">3</button>
+        <button class="vt" data-key="clear" data-label="clear"><i aria-hidden="true" class="icon"><svg><use href="#ph-eraser"></use></svg></i></button>
+        <button data-key="4">4</button>
+        <button data-key="5">5</button>
+        <button data-key="6">6</button>
+        <button data-key="7">7</button>
+        <button data-key="8">8</button>
+        <button data-key="9">9</button>
+        <button class="vt" data-key="Backspace" data-label="backspace"><i aria-hidden="true" class="icon"><svg><use href="#ph-arrow-left"></use></svg></i></button>
+        <button data-key="sign" data-label="sign">±</button>
+        <button data-key="0">0</button>
+        <button data-key="swap" data-label="swap"><i aria-hidden="true" class="icon vertical"><svg><use href="#ph-arrows-left-right"></use></svg></i></button>
+        <button data-key="A">A</button>
+        <button data-key="B">B</button>
+        <button data-key="C">C</button>
+        <button data-key="D">D</button>
+        <button data-key="E">E</button>
+        <button data-key="F">F</button>
+      </div>
     </div>
   </div>
   <script src="js/i18n.js"></script>

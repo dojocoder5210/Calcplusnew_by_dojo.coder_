@@ -65,9 +65,15 @@ function real(value) {
 function powerOf(base,exponent) {
   const {n:a,d:b}=exact(base), {n:c,d}=exact(exponent);
   if (!a && c<0n) throw new RangeError(ERR_DIV_MESS);
+  // Дробный показатель может округлиться до целого при переводе в Number.
+  if (a<0n && d!==1n) throw new RangeError(DOMAIN);
+  // Number теряет чётность целых за границей MAX_SAFE_INTEGER.
+  if (d===1n && a===-b) return ratio(c%2n ? -1n : 1n);
   if (d===1n && (c<0n?-c:c)*BigInt(Math.max(String(a).length,String(b).length))<=1500n)
     return c<0n ? ratio(b**(-c),a**(-c)) : ratio(a**c,b**c);
-  const result=finite(Math.pow(real(base),real(exponent)));
+  const magnitude = d===1n && a<0n ? -real(base) : real(base);
+  const sign = d===1n && a<0n && c%2n ? -1 : 1;
+  const result=finite(sign*Math.pow(magnitude,real(exponent)));
   if (!result && a) throw new RangeError('underflow');
   return exact(result);
 }
@@ -82,6 +88,7 @@ function operate(op,value) {
     for(let i=2n;i<=n;i++) result*=i;
     return ratio(result);
   }
+  if (['sin','cos','ctg'].includes(op)) return exact(finite(trig(op,value)));
   return exact(finite(scientific[op](real(value))));
 }
 
@@ -139,7 +146,7 @@ function calculate(source, previous, check = false, powers = null) {
       pos += name.length;
       const angle = ['sin','cos','ctg'].includes(fn) ? {} : null;
       const n = fn === 'sqrt' && source[pos] !== '(' ? atom() : group(angle);
-      return check ? 0 : angle?.unit ? exact(trig(fn,real(n),angle.unit === 'deg')) : operate(fn,n);
+      return check ? 0 : angle?.unit ? exact(finite(trig(fn,n,angle.unit === 'deg'))) : operate(fn,n);
     }
     const match = /^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/.exec(source.slice(pos));
     if (!match) {
@@ -153,16 +160,21 @@ function calculate(source, previous, check = false, powers = null) {
     }
     return check ? 0 : exact(match[0]);
   }
-  function power() {
+  function power(term) {
     if (take('-')) {
       if (source[pos] === '-') fail();
-      const operand=power();
+      const operand=power(term);
       return check ? 0 : combine(0,'-',operand);
     }
     let base = atom();
     if (take('!') && !check) base = operate('x!',base);
-    if (take('%') && !check) base = combine(base,'/',100);
-    if (!take('^')) return base;
+    const percent = take('%');
+    if (percent && !check) base = combine(base,'/',100);
+    if (!take('^')) {
+      // Процент относится к слагаемому в (2^3)%, но к показателю в 2^3%.
+      if (term) term.relative = percent;
+      return base;
+    }
     // Те же границы показателя используем для отрисовки, включая незавершённый ввод.
     const start = pos - 1;
     let exponent;
@@ -172,9 +184,9 @@ function calculate(source, previous, check = false, powers = null) {
     return powerOf(base,exponent);
   }
   function product() {
-    const start = pos;
-    let n = power();
-    let relative = source[pos - 1] === '%' && !source.slice(start,pos).includes('^');
+    const term = {relative:false};
+    let n = power(term);
+    let relative = term.relative;
     while (pos < source.length) {
       if (/^(deg|rad)\)/.test(source.slice(pos))) break;
       const dividing = take('/');
@@ -229,10 +241,15 @@ angleButton.onclick = function() {
   this.setAttribute('aria-label', t(this.dataset.label));
   this.textContent = degrees ? 'deg' : 'rad';
   if (state === 'input') refresh();
+  else saveDraft();
 };
 
-function trig(op, n, inDegrees = degrees) {
-  const x = inDegrees ? (n % 360) * Math.PI / 180 : n;
+function trig(op, value, inDegrees = degrees) {
+  // Убираем полные обороты до потери младших разрядов в Number.
+  const {n,d} = exact(value);
+  const remainder = inDegrees ? n % (360n*d) : n;
+  const x = inDegrees ? real(ratio(remainder,d)) * Math.PI / 180 : real(value);
+  if (!x && remainder) throw new RangeError('underflow');
   const quarter = x / (Math.PI / 2);
   const onAxis = Number.isSafeInteger(quarter);
   const sin = onAxis && quarter % 2 === 0 ? 0 : Math.sin(x);
@@ -249,9 +266,6 @@ function logarithm(n, fn) {
 }
 
 const scientific = {
-  sin: n => trig('sin', n),
-  cos: n => trig('cos', n),
-  ctg: n => trig('ctg', n),
   sqrt: Math.sqrt,
   lg: n => logarithm(n, Math.log10),
   ln: n => logarithm(n, Math.log)
@@ -306,6 +320,19 @@ let lastFormula = '', lastError = '';
 
 // Храним точное значение отдельно от округлённой строки на экране.
 let expression = '', previous = 0, previousLabel = '', state = 'input';
+let draftReady = false;
+function saveDraft() {
+  if (!draftReady || !window.CalcDraft) return;
+  const {n,d} = exact(expression.includes('@') ? previous : 0);
+  const data = {
+    expression, state, n:String(n), d:String(d), degrees,
+    formula:state === 'result' ? lastFormula : '', lastError,
+    mode, values:fields.map(f=>normalize(f.value)), field:fields.indexOf(activeField)
+  };
+  const json = JSON.stringify({...data, bases:converter.snapshot()});
+  // При очень длинном вводе сохраняем остальные поля в пределах лимита Bundle.
+  window.CalcDraft.update(json.length <= 16384 ? json : JSON.stringify(data));
+}
 function label() {
   if (!expression.includes('@')) return expression;
   const literal = literalOf(previous);
@@ -333,7 +360,7 @@ let noticeTimer, copyRequest = 0;
 function dismissCopy() {
   copyRequest++;
   clearTimeout(noticeTimer);
-  document.querySelector('#copyPercent .fa-check')?.classList.replace('fa-check','fa-copy');
+  document.querySelector('#copyPercent use[href="#ph-check"]')?.setAttribute('href','#ph-copy');
   document.querySelector('.copyNotice.visible')?.classList.remove('visible');
 }
 
@@ -364,6 +391,7 @@ function display(value, mode, formula = '', validity) {
     }
   }
   fitDisplay();
+  saveDraft();
 }
 function clearEntry() {
   expression = '';
@@ -616,7 +644,7 @@ function renderHistory() {
     };
     const remove = document.createElement('button');
     remove.setAttribute('aria-label',t('remove'));
-    remove.innerHTML = '<i class="fal fa-trash"></i>';
+    remove.append(document.querySelector('.hysClr .icon').cloneNode(true));
     remove.onclick = () => {
       entries.splice(entries.indexOf(entry),1);
       renderHistory();
@@ -654,8 +682,10 @@ function selectField(field) {
     f.classList.toggle('selected', f === field);
     f.labels[0].classList.toggle('selected', f === field);
   }
+  saveDraft();
 }
 function updatePercent() {
+  saveDraft();
   dismissCopy();
   percentValue = null;
   copyPercent.disabled = true;
@@ -739,14 +769,16 @@ function setCopyTarget(element, ready) {
     element.removeAttribute('aria-label');
   }
 }
-async function copyResult(event) {
+function copyResult(event) {
   const fromPercent = event.currentTarget !== resultLine;
   const number = fromPercent ? percentValue : state === 'result' ? previous : null;
   if (number == null) return;
+  return copyValue(event, formatNumber(number), fromPercent ? copyPercent : resultLine);
+}
+async function copyValue(event, value, target) {
   dismissCopy();
   const request = copyRequest;
-  const notice = (fromPercent ? copyPercent : resultLine).nextElementSibling;
-  const value = formatNumber(number);
+  const notice = target.nextElementSibling;
   try {
     await navigator.clipboard.writeText(value);
   } catch (_) {
@@ -768,20 +800,122 @@ async function copyResult(event) {
   if (request !== copyRequest) return;
   notice.textContent = t('copied');
   notice.classList.add('visible');
-  if (fromPercent) copyPercent.firstElementChild.classList.replace('fa-copy','fa-check');
+  if (target === copyPercent) copyPercent.querySelector('use').setAttribute('href','#ph-check');
   noticeTimer = setTimeout(dismissCopy,1200);
 }
-copyPercent.onclick = copyResult;
-for (const el of [resultLine, result]) {
-  el.onclick = copyResult;
+function bindCopy(el, copy) {
+  el.onclick = copy;
   el.onkeydown = event => {
     if (el.getAttribute('role') === 'button' && ['Enter',' '].includes(event.key)) {
       event.preventDefault();
       event.stopPropagation();
-      if (!event.repeat) copyResult(event);
+      if (!event.repeat) copy(event);
     }
   };
 }
+copyPercent.onclick = copyResult;
+bindCopy(resultLine, copyResult);
+bindCopy(result, copyResult);
+
+// Целые числа обрабатываем отдельно от выражения и точности калькулятора.
+const converter = (() => {
+  const from = document.querySelector('#baseFrom');
+  const to = document.querySelector('#baseTo');
+  const field = document.querySelector('#baseInput');
+  const output = document.querySelector('#baseResult');
+  const keys = document.querySelectorAll('#converter [data-key]');
+  const digits = {2: /^[01]+$/, 8: /^[0-7]+$/, 10: /^[0-9]+$/, 16: /^[0-9A-F]+$/};
+  const prefix = {2:'0b', 8:'0o', 10:'', 16:'0x'};
+  let source = '', number = null, converted = '';
+
+  function render() {
+    dismissCopy();
+    const unsigned = source.replace(/^-/, '');
+    number = unsigned ? BigInt(prefix[from.value] + unsigned) : null;
+    if (number !== null && source.startsWith('-')) number = -number;
+    converted = number === null ? '' : number.toString(Number(to.value)).toUpperCase();
+    field.textContent = mathText(source);
+    output.textContent = mathText(converted);
+    setCopyTarget(output, converted !== '');
+    field.scrollLeft = field.scrollWidth;
+    output.scrollLeft = output.scrollWidth;
+    saveDraft();
+  }
+  function updateKeys() {
+    for (const button of keys) {
+      const key = button.dataset.key;
+      if (key.length === 1) button.disabled = !digits[from.value].test(key);
+    }
+  }
+  function input(key) {
+    if (key === 'clear' || key === 'Delete') source = '';
+    else if (key === 'Backspace') source = source.slice(0,-1);
+    else if (key === 'sign' || key === '-') source = source.startsWith('-') ? source.slice(1) : '-' + source;
+    else if (key === 'swap') {
+      [from.value, to.value] = [to.value, from.value];
+      source = converted;
+      updateKeys();
+    } else if (key.length === 1 && digits[from.value].test(key.toUpperCase())) {
+      source += key.toUpperCase();
+    } else return;
+    render();
+  }
+  for (const button of keys) button.onclick = () => input(button.dataset.key);
+  updateKeys();
+  from.onchange = event => {
+    // Сохраняем введённые цифры. Если они недопустимы, переводим исходное
+    // число целиком, не отбрасывая отдельные разряды.
+    if (number !== null && !digits[from.value].test(source.replace(/^-/, ''))) {
+      source = number.toString(Number(from.value)).toUpperCase();
+    }
+    updateKeys();
+    render();
+    pulse(event);
+  };
+  to.onchange = event => {
+    render();
+    pulse(event);
+  };
+  field.onbeforeinput = field.ondrop = event => event.preventDefault();
+  function paste(value) {
+    const raw = value.trim().replace(/^−/, '-').toUpperCase();
+    if (!digits[from.value].test(raw.replace(/^-/, ''))) return;
+    source = raw;
+    render();
+  }
+
+  // WebView при начале прокрутки присылает pointercancel. Учитываем и
+  // браузеры, в которых после перетаскивания всё же приходит click.
+  let start, dragged = false;
+  output.onpointerdown = event => {
+    start = {x:event.clientX, y:event.clientY, left:output.scrollLeft};
+    dragged = false;
+  };
+  output.onpointermove = event => {
+    if (start && Math.hypot(event.clientX-start.x, event.clientY-start.y) > 6) dragged = true;
+  };
+  output.onpointercancel = () => { dragged = true; start = null; };
+  output.onpointerup = () => {
+    if (start && start.left !== output.scrollLeft) dragged = true;
+    start = null;
+  };
+  bindCopy(output, event => {
+    if (!converted || (event.type === 'click' && dragged)) return;
+    return copyValue(event, converted, output);
+  });
+  window.addEventListener('calc-language', () => setCopyTarget(output, converted !== ''));
+  function restore([a,b,value]) {
+    if (!Object.hasOwn(digits,a) || !Object.hasOwn(digits,b)) return;
+    if (value && value !== '-' && !digits[a].test(value.replace(/^-/,'') )) return;
+    from.value = a;
+    to.value = b;
+    source = value;
+    updateKeys();
+    render();
+  }
+  return {input, paste, restore, snapshot:()=>[from.value,to.value,source]};
+})();
+
 precision.onchange = () => {
   pendingHistory?.stagePrecision?.(precision.value);
   save('precision',precision.value);
@@ -801,13 +935,13 @@ let directHistory = false;
 function translateMenu() {
   const root = page === 'grid' || page === 'journal';
   menuTitle.textContent = t(page === 'grid' ? 'menu' : page === 'journal' && !historySaved ? 'session' : page);
-  menuBack.firstElementChild.className = root ? 'fal fa-times' : 'fal fa-arrow-left';
+  menuBack.querySelector('use').setAttribute('href',root ? '#ph-x' : '#ph-arrow-left');
   menuBack.setAttribute('aria-label', t(root ? 'close' : 'back'));
 }
 
 // Меняется только представление. Не сбрасываем ввод, выбранное поле или точное значение.
 window.addEventListener('calc-language', () => {
-  if (page !== 'calculator' && page !== 'percentCalc') translateMenu();
+  if (menu.classList.contains('menuActive')) translateMenu();
   if (state === 'error') display(lastError, 'error');
   else if (state === 'result') useValue(previous, lastFormula);
   else refresh();
@@ -819,13 +953,13 @@ window.addEventListener('calc-language', () => {
 function navigate(next, direct = false) {
   dismissCopy();
   const app = menu.parentElement;
-  app.toggleAttribute('data-from-percent', page === 'percentCalc');
+  app.toggleAttribute('data-from-tool', page === 'percentCalc' || page === 'converter');
   app.dataset.screen = next;
   page = next;
   directHistory = direct;
   const main = next === 'calculator';
   const percent = next === 'percentCalc';
-  const inMenu = !main && !percent;
+  const inMenu = !main && !percent && next !== 'converter';
   if (inMenu) {
     for (const section of pages) section.hidden = section.id !== next;
     translateMenu();
@@ -851,6 +985,7 @@ document.querySelector('.openActive').onclick = () => navigate('grid');
 document.querySelector('.jur').onclick = () => navigate('journal', true);
 menuBack.onclick = goBack;
 document.querySelector('.clsPerc').onclick = goBack;
+document.querySelector('#converter .appHeader button').onclick = goBack;
 for (const button of menu.querySelectorAll('[data-page]')) {
   button.onclick = () => navigate(button.dataset.page);
 }
@@ -905,6 +1040,9 @@ document.addEventListener('keydown', e => {
     if (page !== 'calculator') goBack();
     else if (!adOp.inert) adBtn.click();
     else clearEntry();
+  } else if (page === 'converter') {
+    if (!/^[0-9a-fA-F-]$/.test(key) && key !== 'Backspace' && key !== 'Delete') return;
+    converter.input(key);
   } else if (page !== 'calculator' && page !== 'percentCalc') return;
   else if (page === 'percentCalc') {
     if (/^[\d.-]$/.test(key) || key === 'Backspace') percentInput(key);
@@ -923,6 +1061,7 @@ formulaLine.addEventListener('beforeinput', e => e.preventDefault());
 formulaLine.addEventListener('drop', e => e.preventDefault());
 document.addEventListener('paste', e => {
   e.preventDefault();
+  if (page === 'converter') return converter.paste(e.clipboardData.getData('text'));
   if (page !== 'calculator' && page !== 'percentCalc') return;
   const clipboard = e.clipboardData.getData('text').trim();
   if (clipboard.length > 1024) return;
@@ -940,3 +1079,20 @@ document.addEventListener('paste', e => {
   const src = state === 'input' || (state === 'result' && /^[+*/^%]/.test(pasted)) ? expression : '';
   edit(src + pasted);
 });
+
+// Восстанавливаем только состояние задачи Android, без записи в журнал.
+const draft = window.CalcDraft?.load();
+if (draft) {
+  const saved = JSON.parse(draft);
+  if (saved.bases) converter.restore(saved.bases);
+  if (saved.degrees) angleButton.click();
+  fields.forEach((f,i)=>f.value = i18n.number(saved.values[i]));
+  chooseMode(saved.mode);
+  selectField(fields[saved.field]);
+  previous = ratio(BigInt(saved.n),BigInt(saved.d));
+  expression = saved.expression;
+  if (saved.state === 'result') useValue(previous,saved.formula);
+  else if (saved.state === 'error') display(saved.lastError,'error');
+  else refresh();
+}
+draftReady = true;

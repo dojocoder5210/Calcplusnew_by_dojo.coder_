@@ -83,6 +83,7 @@ body {
 .appHeader,
 #appMenu,
 #percentCalc,
+#converter,
 #numBlock,
 .inpBoard,
 #panel,
@@ -93,6 +94,7 @@ body {
 }
 .app,
 #appMenu,
+#converter,
 #percentCalc {
   width: 100vw;
   height: 100dvh;
@@ -104,6 +106,7 @@ body {
   grid-template-rows: 10% 23% 14% 53%;
 }
 #appMenu,
+#converter,
 #percentCalc {
   position: absolute;
   left: 0;
@@ -139,6 +142,7 @@ body {
   letter-spacing: 2px;
 }
 #appMenu > .appHeader,
+#converter > .appHeader,
 #percentCalc > .appHeader {
   z-index: 1;
 }
@@ -246,6 +250,11 @@ body {
 .menuGrid button:active {
   color: var(--active-ink);
 }
+.menuGrid [data-page='converter'] {
+  grid-column: 1/-1;
+  justify-self: center;
+  min-width: 94px;
+}
 #about h2 {
   font-size: clamp(16px, 2.7vh, 24px);
   color: var(--active-ink);
@@ -345,6 +354,7 @@ body {
 
 /* Выражение, предварительный и окончательный результаты */
 #ioBoard,
+.baseBoard,
 .percentBoard {
   grid-column: 1/-1;
   position: relative;
@@ -359,6 +369,9 @@ body {
 }
 #n1 {
   grid-row: 1/4;
+}
+#n1,
+.baseBoard {
   overflow: hidden;
   padding: 0 5vw;
   text-align: right;
@@ -370,21 +383,26 @@ body {
   color: var(--normal-ink);
 }
 #displayFormula,
+#baseInput,
+#baseResult,
 #displayResult {
   white-space: nowrap;
   overflow-x: auto;
   scrollbar-width: none;
   flex: none;
 }
-[data-theme='dark'] #n1:not(.error) #displayFormula {
+[data-theme='dark'] #n1:not(.error) #displayFormula,
+[data-theme='dark'] #baseInput {
   color: var(--active-ink);
 }
-#displayFormula {
+#displayFormula,
+#baseInput {
   outline: none;
   user-select: text;
   caret-color: transparent;
 }
-#displayResult {
+#displayResult,
+#baseResult {
   color: var(--active-ink);
   font-size: 4.5vh;
   margin-top: 0.6vh;
@@ -421,7 +439,8 @@ body {
 }
 
 /* Область касания и уведомление о копировании */
-#displayResult[role='button'] {
+#displayResult[role='button'],
+#baseResult {
   --hit: clamp(0px, 44px - 5.6vh, 2dvh);
   padding-block: 0.6vh var(--hit);
   margin-block: 0 calc(-1 * var(--hit));
@@ -436,6 +455,7 @@ body {
   display: flow-root;
 }
 #displayResult,
+#baseResult,
 #result {
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
@@ -473,7 +493,26 @@ body {
 [data-theme='light'] #panel button:active {
   --normal-ink: var(--active-ink);
 }
-.fa-plus-circle {
+.icon {
+  display: inline-block;
+  vertical-align: middle;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  pointer-events: none;
+}
+.icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+.icon.vertical { transform: rotate(90deg); }
+#converter .appHeader h1 {
+  font-size: min(var(--key-size), 6.5vw);
+  letter-spacing: min(2px, .35vw);
+}
+.adBtn .icon {
   font-size: 2.5vh;
 }
 #panel .adBtn i {
@@ -555,10 +594,12 @@ body {
 }
 
 /* Проценты. Отступ результата оставляет место для кнопки копирования. */
-#percentCalc {
+#percentCalc,
+#converter {
   background: var(--surface);
 }
-#percentCalc.percAct {
+#percentCalc.percAct,
+.app[data-screen='converter'] #converter {
   visibility: visible;
 }
 .percentModes {
@@ -686,6 +727,78 @@ body {
 .perBack {
   grid-column: 4;
   grid-row: 3/5;
+}
+
+/* Конвертер занимает те же 30% под дисплей и 60% под клавиатуру. */
+.baseBoard {
+  grid-row: 2/5;
+  min-width: 0;
+  min-height: 0;
+}
+.basePicker {
+  align-self: flex-end;
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--secondary-ink);
+  font: 400 clamp(12px, 2.3dvh, 20px) var(--font);
+  flex: none;
+}
+.basePicker select {
+  appearance: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 1px;
+  text-align: right;
+  text-align-last: right;
+  padding: 0 1.25em 0 .65em;
+  height: min(44px, 5.6dvh);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.basePicker select:focus-visible {
+  color: var(--active-ink);
+}
+.basePicker option {
+  color: var(--normal-ink);
+  background: var(--surface);
+}
+.basePicker i {
+  position: absolute;
+  right: 0;
+  pointer-events: none;
+}
+#baseInput {
+  margin-bottom: 1.4dvh;
+}
+#baseInput:empty::before,
+#baseResult:empty::before {
+  content: '0';
+}
+#baseResult:empty {
+  cursor: default;
+  opacity: .5;
+}
+#baseResult {
+  touch-action: pan-x;
+}
+#converter .inpBoard {
+  grid-row: 5/11;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#converter [data-key='clear'] {
+  grid-area: 1/4/4/5;
+}
+#converter [data-key='Backspace'] {
+  grid-area: 4/4/7/5;
+}
+#converter .inpBoard button:disabled {
+  color: var(--normal-ink);
+  opacity: .3;
 }
 
 /* Журнал. Строки и даты создаются при открытии из main.js. */
@@ -867,11 +980,9 @@ body {
   }
 }
 
-/* При переходах на экран процентов шапка и клавиатура сменяются в одном кадре. */
-.app[data-screen='percentCalc'] #appMenu,
-.app[data-screen='percentCalc'] #appMenu *,
-.app[data-from-percent] #appMenu,
-.app[data-from-percent] #appMenu * {
+/* На дополнительных экранах шапка и клавиатура сменяются в одном кадре. */
+.app:is([data-screen='percentCalc'], [data-screen='converter'], [data-from-tool]) #appMenu,
+.app:is([data-screen='percentCalc'], [data-screen='converter'], [data-from-tool]) #appMenu * {
   transition: none;
   animation: none;
 }
